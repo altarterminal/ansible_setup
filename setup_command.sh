@@ -23,7 +23,7 @@ USAGE
 }
 
 #####################################################################
-# parameter
+# parse
 #####################################################################
 
 opt_o='./ansible_venv'
@@ -34,10 +34,10 @@ for arg in ${1+"$@"}
 do
   case "${arg}" in
     -h|--help|--version) print_usage_and_exit ;;
-    -o*)                 opt_o="${arg#-o}"    ;;
+    -o*)                 opt_o=${arg#-o}      ;;
     -f)                  opt_f='yes'          ;;
     *)
-      echo "ERROR:${0##*/}: invalid args" 1>&2
+      echo "ERROR:${0##*/}: Invalid args." 1>&2
       exit 1
       ;;
   esac
@@ -46,17 +46,17 @@ do
 done
 
 if ! type python3 >/dev/null 2>&1; then
-  echo "ERROR:${0##*/}: python3 command not found" 1>&2
+  echo "ERROR:${0##*/}: python3 command not found." 1>&2
   exit 1
 fi
 
 if [ -z "${opt_o}" ]; then
-  echo "ERROR:${0##*/}: venv path must be specified" 1>&2
+  echo "ERROR:${0##*/}: Virtual environment path must be specified." 1>&2
   exit 1
 fi
 
-ENV_PATH="${opt_o}"
-IS_FORCE="${opt_f}"
+ENV_PATH=${opt_o}
+IS_FORCE=${opt_f}
 
 #####################################################################
 # setting
@@ -72,9 +72,8 @@ if [ "${IS_FORCE}" = 'yes' ] && [ -d "${ENV_PATH}" ]; then
   rm -r "${ENV_PATH}"
 fi
 
-# check if the existing directory is virtual environment
 if [ -e "${ENV_PATH}" ] && [ ! -e "${ACTIVATE_PATH}" ]; then
-  echo "ERROR:${0##*/}: existing path is not virtual environment" 1>&2
+  echo "ERROR:${0##*/}: The specified path is not virtual environment <${ENV_PATH}>." 1>&2
   exit 1
 fi
 
@@ -87,7 +86,7 @@ if [ ! -e "${ENV_PATH}" ]; then
 
   mkdir -p "$(dirname "${ENV_PATH}")"
   if ! python3 -m venv "${ENV_PATH}"; then
-    echo "ERROR:${0##*/}: venv failed for some reason" 1>&2
+    echo "ERROR:${0##*/}: Make virtual environment failed for some reason." 1>&2
     exit 1
   fi
 
@@ -99,15 +98,14 @@ fi
 echo "INFO:${0##*/}: start -> install required component" 1>&2
 
 if ! pip3 -q install ansible passlib; then
-  echo "ERROR:${0##*/}: installation by pip failed for some reason" 1>&2
+  echo "ERROR:${0##*/}: Install component by pip failed for some reason." 1>&2
   exit 1
 fi
 
 echo "INFO:${0##*/}: end   -> install required component" 1>&2
 
 #####################################################################
-# post
+# cleanup
 #####################################################################
 
-# reset the environment
 deactivate
